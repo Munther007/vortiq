@@ -1,9 +1,26 @@
 {
-    "versionCode": 10,
-    "versionName": "1.0.0",
-    "notes": {
-        "ar": "الإصدار الأول.",
-        "en": "First release."
+  "versionCode": 10,
+  "versionName": "1.0.0",
+  "notes": {
+    "ar": "الإصدار الأول.",
+    "en": "First release."
+  },
+  "apk": {
+    "arm64-v8a": {
+      "url": "https://github.com/Munther007/vortiq/releases/download/v1.0.0/vortiq-1.0.0-arm64-v8a.apk",
+      "sha256": "b6c7a98f74746413b93b94b70cefc14b85b360645a2393f9d7a52f923089a052"
     },
-    "apk": {}
+    "armeabi-v7a": {
+      "url": "https://github.com/Munther007/vortiq/releases/download/v1.0.0/vortiq-1.0.0-armeabi-v7a.apk",
+      "sha256": "ab9b2a917f6d8753acd87627a943c9de579e001dd6e31969f93e8d2cd9dc4d07"
+    },
+    "x86_64": {
+      "url": "https://github.com/Munther007/vortiq/releases/download/v1.0.0/vortiq-1.0.0-x86_64.apk",
+      "sha256": "9c39eddd00bf1782479acf9ef996b113e4c2a79a09df43b50fe1be446f7a27ca"
+    },
+    "x86": {
+      "url": "https://github.com/Munther007/vortiq/releases/download/v1.0.0/vortiq-1.0.0-x86.apk",
+      "sha256": "3e4d23491a1da22fec02a09ee6fd358861ef11b2c336c5f807feeaf3e7460d42"
+    }
+  }
 }
