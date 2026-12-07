@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vortiq — حمّل الفيديوهات والأغاني والصور</title>
+<meta name="description" content="Vortiq: حمّل الفيديوهات والأغاني والصور من مواقع التواصل بسهولة، مع متصفح مدمج ومجلد خاص وحفظ حالات واتساب.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+  :root { --orange: #F97316; --orange-dark: #C2410C; --charcoal: #1C1C1F; --card: #ffffff; --text: #292524; --muted: #57534E; --bg: #FAFAF9; }
+  @media (prefers-color-scheme: dark) { :root { --card: #202024; --text: #E7E5E4; --muted: #A8A29E; --bg: #141416; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+  header { background: var(--charcoal); color: #fff; padding: 48px 16px 56px; text-align: center; }
+  header img { width: 96px; height: 96px; }
+  header h1 { font-size: 2.6rem; margin: 8px 0 0; letter-spacing: .5px; }
+  header p { color: #E7E5E4; margin: 6px 0 24px; font-size: 1.15rem; }
+  .btn { display: inline-block; background: var(--orange); color: #fff; text-decoration: none; font-weight: 700; padding: 14px 28px; border-radius: 999px; font-size: 1.1rem; }
+  .btn:hover { background: var(--orange-dark); }
+  .small { font-size: .9rem; color: #A8A29E; margin-top: 10px; }
+  .small a { color: #FDBA74; }
+  main { max-width: 960px; margin: 0 auto; padding: 32px 16px 64px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border-radius: 18px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .card h3 { margin: 0 0 6px; color: var(--orange); }
+  .card p { margin: 0; color: var(--muted); }
+  h2 { margin-top: 40px; }
+  ol li { margin-bottom: 6px; }
+  footer { text-align: center; color: var(--muted); padding: 24px 16px 40px; font-size: .9rem; }
+  footer a { color: var(--orange); }
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.svg" alt="Vortiq">
+  <h1>Vortiq</h1>
+  <p>حمّل الفيديوهات والأغاني والصور من مواقع التواصل — بسرعة وسهولة</p>
+  <a class="btn" id="download" href="#">تحميل التطبيق (Android)</a>
+  <div class="small" id="version">الإصدار —</div>
+  <div class="small">هاتف قديم؟ <a id="download32" href="#">نسخة 32-bit</a></div>
+</header>
+
+<main>
+  <div class="grid">
+    <div class="card"><h3>أكثر من 1000 موقع</h3><p>يوتيوب، إنستغرام، تيك توك، فيسبوك، X وغيرها. اختر الجودة حتى 4K أو صوت MP3.</p></div>
+    <div class="card"><h3>متصفح مدمج</h3><p>تبويبات متعددة، تصفح خفي، وزر تحميل يلتقط الفيديو من الصفحة.</p></div>
+    <div class="card"><h3>حالات واتساب</h3><p>احفظ صور وفيديوهات الحالات بضغطة.</p></div>
+    <div class="card"><h3>مجلد خاص</h3><p>أخفِ ملفاتك برمز سري أو بالبصمة.</p></div>
+    <div class="card"><h3>موسيقى في الخلفية</h3><p>شغّل ملفات الصوت مع أزرار التحكم في شاشة القفل.</p></div>
+    <div class="card"><h3>تحميل في الخلفية</h3><p>إيقاف مؤقت واستكمال، وتحديث تلقائي للمحرك حتى تبقى المواقع تعمل.</p></div>
+  </div>
+
+  <h2>طريقة التثبيت</h2>
+  <ol>
+    <li>اضغط «تحميل التطبيق» وافتح الملف بعد اكتمال التحميل.</li>
+    <li>إن طلب أندرويد ذلك، اسمح بتثبيت التطبيقات من المتصفح أو مدير الملفات.</li>
+    <li>اضغط «تثبيت». التحديثات القادمة تصلك من داخل التطبيق.</li>
+  </ol>
+
+  <h2>الاشتراك المميز (بدون إعلانات)</h2>
+  <p>من داخل التطبيق افتح «Vortiq المميز» وانسخ «رمز جهازك» وأرسله إلينا لشراء كود تفعيل شهري أو سنوي أو مدى الحياة.</p>
+
+  <p style="color: var(--muted)">حمّل فقط المحتوى الذي تملكه أو لديك إذن بحفظه. Vortiq لا يستضيف أي محتوى.</p>
+</main>
+
+<footer>
+  <a href="privacy.html">سياسة الخصوصية / Privacy Policy</a> · © 2026 Vortiq
+</footer>
+
+<script>
+  // Download links and version come from latest.json (written by tools/release/prepare-release.ps1).
+  fetch('latest.json', { cache: 'no-store' })
+    .then(r => r.json())
+    .then(info => {
+      const apk = info.apk || {};
+      if (apk['arm64-v8a']) document.getElementById('download').href = apk['arm64-v8a'].url;
+      if (apk['armeabi-v7a']) document.getElementById('download32').href = apk['armeabi-v7a'].url;
+      document.getElementById('version').textContent = 'الإصدار ' + info.versionName;
+    })
+    .catch(() => {});
+</script>
+</body>
+</html>
