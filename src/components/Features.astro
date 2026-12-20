@@ -1,0 +1,152 @@
+---
+import type { Dict } from '../i18n';
+import Icon from './Icon.astro';
+import Thumb from './Thumb.astro';
+interface Props { t: Dict }
+const { t } = Astro.props;
+const f = t.features;
+const sites = [['Y', '#e52d27'], ['I', '#d62976'], ['T', '#161823'], ['f', '#1877f2'], ['X', '#14171a'], ['in', '#0a66c2'], ['Tw', '#9146ff'], ['V', '#0f7ea6']] as const;
+---
+<section id="features" class="section">
+  <div class="wrap">
+    <div class="max-w-2xl reveal">
+      <h2 class="h2">{f.title}</h2>
+      <p class="mt-3 text-lg text-muted">{f.intro}</p>
+    </div>
+
+    <div class="bento mt-12">
+      <article class="tile browser reveal">
+        <div>
+          <h3>{f.browser.title}</h3><p class="max-w-xl">{f.browser.text}</p>
+        </div>
+        <div class="window" aria-hidden="true">
+          <div class="bar"><span class="tab on"></span><span class="tab"></span><span class="tab"></span></div>
+          <div class="address"><Icon name="search" /><span lang={t.app.lang} dir={t.app.dir}>{t.app.address}</span></div>
+          <div class="page">
+            <div class="video"><Thumb art={0} class="size-full" /><span class="playing"><Icon name="play" /></span><i class="seek"><i></i></i></div>
+            <span class="fab"><Icon name="download" /><span lang={t.app.lang}>{t.app.download}</span></span>
+          </div>
+        </div>
+      </article>
+
+      <article class="tile reveal" data-demo>
+        <div class="flex items-center gap-4">
+          <button type="button" class="dial" aria-label={f.background.pause} data-pause={f.background.pause} data-resume={f.background.resume}>
+            <svg viewBox="0 0 64 64" fill="none" stroke-width="5" aria-hidden="true"><circle cx="32" cy="32" r="28" stroke="var(--surface-3)" /><circle class="prog" cx="32" cy="32" r="28" stroke="var(--brand)" stroke-linecap="round" pathLength="100" /></svg>
+            <Icon name="pause" /><Icon name="play" />
+          </button>
+          <span class="text-sm text-muted" data-hint aria-hidden="true">{f.background.pause}</span>
+        </div>
+        <div><h3>{f.background.title}</h3><p>{f.background.text}</p></div>
+      </article>
+
+      <article class="tile dark-tile vault reveal">
+        <div class="pin" aria-hidden="true"><Icon name="lock" /><i></i><i></i><i></i><i></i></div>
+        <div><h3>{f.vault.title}</h3><p>{f.vault.text}</p></div>
+      </article>
+
+      <article class="tile reveal">
+        <div class="stories" aria-hidden="true">
+          {([0, 2, 1] as const).map((art) => <span><Thumb art={art} class="size-full rounded-full" /></span>)}
+        </div>
+        <div><h3>{f.status.title}</h3><p>{f.status.text}</p></div>
+      </article>
+
+      <article class="tile reveal">
+        <div class="eq" aria-hidden="true">{[0.5, 0.9, 0.35, 0.75, 1, 0.6, 0.85, 0.4, 0.7, 0.95, 0.5, 0.8].map((h, i) => <i style={`--h:${h};--d:${((i * 5) % 8) * -0.13}s`}></i>)}</div>
+        <div><h3>{f.music.title}</h3><p>{f.music.text}</p></div>
+      </article>
+
+      <article class="tile brand-tile reveal">
+        <div class="badges" aria-hidden="true" dir="ltr">{sites.map(([l, c], i) => <i style={`background:${c};--i:${i}`}>{l}</i>)}</div>
+        <div><h3>{f.sites.title}</h3><p>{f.sites.text}</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bento { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .tile { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; min-height: 16rem; padding: 1.75rem; border-radius: 1.75rem; background: var(--surface); box-shadow: var(--shadow); overflow: clip; }
+  .tile h3 { font-size: 1.25rem; font-weight: 700; }
+  .tile p { margin-top: 0.4rem; color: var(--muted); }
+  .tile.dark-tile { background: var(--charcoal); color: #f7f4f1; }
+  :global([data-theme='dark']) .tile.dark-tile { background: var(--surface-2); }
+  .tile.dark-tile p { color: #c9c5c1; }
+  .tile.brand-tile { background: var(--brand); color: var(--on-brand); }
+  .tile.brand-tile p { color: var(--on-brand-muted); }
+
+  /* Browser */
+  .tile.browser { padding-bottom: 0; }
+  .tile.browser h3 { font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem); }
+  .window { border: 1px solid var(--line); border-bottom: 0; border-radius: 1.25rem 1.25rem 0 0; background: var(--bg); padding: 0.9rem 0.9rem 0; transition: transform 0.6s var(--ease); }
+  .bar { display: flex; gap: 0.4rem; margin-bottom: 0.7rem; }
+  .tab { flex: 0 1 5.5rem; height: 0.6rem; border-radius: 1rem; background: var(--surface-3); }
+  .tab.on { background: var(--brand); }
+  .address { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 1rem; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: 0.85rem; }
+  .page { position: relative; margin-top: 0.9rem; }
+  .video { position: relative; height: clamp(11rem, 24vw, 17rem); border-radius: 1rem 1rem 0 0; overflow: hidden; }
+  .playing { position: absolute; top: 1rem; inset-inline-start: 1rem; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: rgb(20 10 5 / 0.7); color: #fff; }
+  .seek { position: absolute; inset: auto 0 0; height: 5px; background: rgb(255 255 255 / 0.35); }
+  .seek i { display: block; height: 100%; background: #fff; transform-origin: left; transform: scaleX(0.6); animation: seek 9s linear infinite; }
+  .fab { position: absolute; bottom: 1.5rem; inset-inline-end: 1.25rem; display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.25rem; border-radius: 1.1rem; background: #1c1c1f; color: #fff; font-weight: 650; animation: nudge 4.5s var(--ease) infinite; }
+  .fab :global(svg) { color: var(--brand); }
+
+  /* Pause / resume */
+  .dial { position: relative; display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 50%; transition: transform 0.2s var(--ease); }
+  .dial:hover { transform: scale(1.06); }
+  .dial:active { transform: scale(0.94); }
+  .dial > svg:first-child { position: absolute; inset: 0; rotate: -90deg; }
+  .prog { stroke-dasharray: 100; stroke-dashoffset: 30; animation: ring 8s linear infinite; }
+  .dial :global(.icon) { width: 1.6rem; height: 1.6rem; }
+  .dial :global(.icon-play), .dial.stopped :global(.icon-pause) { display: none; }
+  .dial.stopped :global(.icon-play) { display: block; }
+  .stopped .prog { animation-play-state: paused; }
+
+  .pin { display: flex; align-items: center; gap: 0.9rem; height: 4.5rem; }
+  .pin :global(svg) { width: 2.4rem; height: 2.4rem; color: var(--brand); margin-inline-end: 0.5rem; transition: transform 0.4s var(--ease); }
+  .pin i { width: 1rem; height: 1rem; border-radius: 50%; background: var(--brand); animation: pin 5s linear infinite; }
+  .pin i:nth-of-type(2) { animation-name: pin2; }
+  .pin i:nth-of-type(3) { animation-name: pin3; }
+  .pin i:nth-of-type(4) { animation-name: pin4; }
+
+  .stories { display: flex; gap: 0.75rem; }
+  .stories span { width: 4.5rem; height: 4.5rem; padding: 4px; border-radius: 50%; border: 3px solid var(--brand); transition: transform 0.4s var(--ease); }
+  .stories span:last-child { border-color: var(--line); }
+
+  .eq { display: flex; align-items: center; gap: 0.4rem; height: 4.5rem; }
+  .eq i { width: 0.5rem; height: 100%; border-radius: 1rem; background: var(--brand); transform: scaleY(var(--h)); animation: eq 0.8s ease-in-out var(--d) infinite alternate; }
+
+  .badges { display: grid; grid-template-columns: repeat(4, minmax(0, 3.25rem)); gap: 0.5rem; }
+  .badges i { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; color: #fff; font-style: normal; font-weight: 700; transition: transform 0.45s var(--ease) calc(var(--i) * 25ms); }
+
+  @media (hover: hover) {
+    .browser:hover .window { transform: translateY(-0.5rem); }
+    .vault:hover .pin :global(svg) { transform: rotate(-10deg) scale(1.1); }
+    .tile:hover .stories span { transform: translateY(-4px); }
+    .brand-tile:hover .badges i { transform: translateY(-5px); }
+  }
+  @media (min-width: 40rem) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } .browser, .brand-tile { grid-column: span 2; } }
+  @media (min-width: 62rem) { .bento { grid-template-columns: repeat(3, minmax(0, 1fr)); } .browser { grid-row: span 2; } .brand-tile { grid-column: auto; } }
+
+  @keyframes seek { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes nudge { 0%, 78%, 100% { transform: none; } 84% { transform: scale(1.08); } 90% { transform: scale(0.97); } }
+  @keyframes ring { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+  @keyframes eq { from { transform: scaleY(0.2); } }
+  @keyframes pin { 0%, 8%, 100% { opacity: 0.25; } 12%, 88% { opacity: 1; } }
+  @keyframes pin2 { 0%, 18%, 100% { opacity: 0.25; } 22%, 88% { opacity: 1; } }
+  @keyframes pin3 { 0%, 28%, 100% { opacity: 0.25; } 32%, 88% { opacity: 1; } }
+  @keyframes pin4 { 0%, 38%, 100% { opacity: 0.25; } 42%, 88% { opacity: 1; } }
+</style>
+
+<script>
+  const demo = document.querySelector<HTMLElement>('[data-demo]')!;
+  const button = demo.querySelector<HTMLElement>('button')!;
+  const hint = demo.querySelector<HTMLElement>('[data-hint]')!;
+  button.addEventListener('click', () => {
+    const stopped = button.classList.toggle('stopped');
+    const label = (stopped ? button.dataset.resume : button.dataset.pause)!;
+    button.setAttribute('aria-label', label);
+    hint.textContent = label;
+  });
+</script>

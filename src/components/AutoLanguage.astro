@@ -1,0 +1,38 @@
+---
+/**
+ * Opens the site in the visitor's language. Only for addresses without a language (/vortiq/, /vortiq/privacy.html):
+ * a link such as /vortiq/fr/ always shows French. Order:
+ *   1. the language chosen earlier (cookie),
+ *   2. a browser set to one of our languages other than English: people set that on purpose,
+ *   3. the country, read from the device's time zone, so nothing is asked for or sent anywhere,
+ *   4. English.
+ * Search engines are left alone; otherwise the Arabic pages would disappear from their results.
+ */
+import { defaultLocale, languageCookie, locales, localePath } from '../i18n/locales';
+import { href } from '../lib/site';
+import { zoneLanguages } from '../lib/region';
+interface Props { page: string }
+const { page } = Astro.props;
+const addresses = Object.fromEntries(locales.map((l) => [l, href(localePath(l, page))]));
+---
+<script is:inline define:vars={{ addresses, zoneLanguages, defaultLocale, languageCookie, root: href('') }}>
+  (() => {
+    if (/bot|crawl|spider|slurp|inspectiontool|googleother|lighthouse/i.test(navigator.userAgent)) return;
+    if (location.hash === '#en') return; // the English half of the old privacy page
+    if (document.referrer.startsWith(location.origin + root)) return; // came from a page of this site, e.g. the language menu
+    let saved = '';
+    try { saved = (document.cookie.match(`(?:^|; )${languageCookie}=([a-z]+)`) || [])[1]; } catch {}
+    const detect = () => {
+      const browser = navigator.languages.map((l) => l.toLowerCase().split('-')[0]).filter((l) => addresses[l]);
+      const country = zoneLanguages[Intl.DateTimeFormat().resolvedOptions().timeZone] || [];
+      if (browser[0] && browser[0] !== 'en') return browser[0];
+      return country.find((l) => browser.includes(l)) || country[0] || 'en';
+    };
+    const language = addresses[saved] ? saved : detect();
+    if (language === defaultLocale) return;
+    const page = document.documentElement.style;
+    page.visibility = 'hidden'; // no flash of Arabic on the way
+    setTimeout(() => { page.visibility = ''; }, 3000);
+    location.replace(addresses[language] + location.search + location.hash);
+  })();
+</script>

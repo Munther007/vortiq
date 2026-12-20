@@ -1,0 +1,24 @@
+---
+/** Opened by the QR code: starts the download at once on Android, explains itself elsewhere. */
+import Icon from '../components/Icon.astro';
+import { dictionaries, type Locale } from '../i18n';
+import { apks, mainApk, version } from '../lib/release';
+import Base from './Base.astro';
+interface Props { locale: Locale }
+const t = dictionaries[Astro.props.locale];
+const g = t.get;
+const old = apks.find((a) => a.abi === 'armeabi-v7a');
+---
+<Base t={t} title={g.title} description={t.meta.description} page="get.html" noindex>
+  <div class="wrap grid min-h-[80svh] place-content-center justify-items-center gap-6 py-28 text-center">
+    <h1 class="h2" data-other={g.otherHeading}>{g.heading}</h1>
+    <p class="max-w-md text-muted" data-other={g.otherText}>{g.text}</p>
+    <a class="btn bg-brand text-on-brand" href={mainApk.url} data-apk><Icon name="download" />{t.download.cta}</a>
+    <p class="flex gap-6 text-sm text-muted"><span>{t.download.version} <bdi>{version}</bdi></span>{mainApk.size && <bdi>{mainApk.size}</bdi>}</p>
+    {old && <a class="text-accent underline underline-offset-4" href={old.url}>{g.old}</a>}
+  </div>
+</Base>
+<script>
+  if (/Android/i.test(navigator.userAgent)) location.href = document.querySelector<HTMLAnchorElement>('[data-apk]')!.href;
+  else document.querySelectorAll<HTMLElement>('[data-other]').forEach((el) => (el.textContent = el.dataset.other!));
+</script>

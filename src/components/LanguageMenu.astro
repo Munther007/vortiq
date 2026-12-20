@@ -1,0 +1,34 @@
+---
+import { dictionaries, localeNames, localePath, locales, type Dict } from '../i18n';
+import { href } from '../lib/site';
+import Icon from './Icon.astro';
+interface Props { t: Dict; page: string }
+const { t, page } = Astro.props;
+---
+<details class="lang" data-menu>
+  <summary aria-label={`${t.nav.language}: ${localeNames[t.code]}`}><Icon name="globe" /><span>{localeNames[t.code]}</span></summary>
+  <ul>
+    {locales.map((l) => (
+      <li>
+        <a href={href(localePath(l, page))} lang={dictionaries[l].lang} dir={dictionaries[l].dir} hreflang={l} data-lang={l} aria-current={l === t.code ? 'true' : undefined}>
+          {localeNames[l]}{l === t.code && <Icon name="check" />}
+        </a>
+      </li>
+    ))}
+  </ul>
+</details>
+
+<style>
+  .lang { position: relative; }
+  summary { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-width: 2.75rem; height: 2.75rem; border-radius: 999px; list-style: none; font-size: 0.95rem; font-weight: 550; transition: background-color 0.2s; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+  summary span { display: none; }
+  ul { position: absolute; inset-inline-end: 0; top: calc(100% + 0.75rem); width: 12rem; padding: 0.5rem; border-radius: 1.25rem; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); border: 1px solid var(--line); }
+  a { display: flex; align-items: center; justify-content: space-between; min-height: 2.75rem; padding: 0.4rem 1rem; border-radius: 0.8rem; font-weight: 550; }
+  a:hover { background: var(--surface-2); }
+  [aria-current] { color: var(--accent); }
+  /* On phones the list hangs from the whole bar: the globe itself sits too close to the screen edge. */
+  @media (max-width: 61.99rem) { .lang { position: static; } ul { top: calc(100% + 0.25rem); } }
+  @media (min-width: 62rem) { summary { padding-inline: 0.9rem; } summary span { display: block; } }
+</style>

@@ -1,0 +1,30 @@
+---
+/** Small original artworks standing in for video thumbnails. */
+interface Props { art: 0 | 1 | 2; class?: string }
+const { art, class: cls } = Astro.props;
+---
+<svg class:list={cls} viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  {art === 0 && (
+    <>
+      <path fill="#f97316" d="M0 0h160v90H0z" /><circle cx="104" cy="46" r="21" fill="#ffd9b0" />
+      <path fill="#b93c08" d="M0 56h160v34H0z" /><path fill="#ffb877" d="M84 61h40v2.500H84zM90 68h28v2.500H90zM96 75h16v2.500H96z" />
+      <path fill="none" stroke="#3b1400" stroke-width="2.500" stroke-linecap="round" d="M14 90c0-20 2-36 5-50M24 90c0-16 3-28 8-38M36 90c0-12 2-22 5-30M8 90c0-14-1-24-3-32" />
+      <path fill="#3b1400" d="M54 66c10 4 24 4 32 0-3 7-28 7-32 0" />
+    </>
+  )}
+  {art === 1 && (
+    <>
+      <path fill="#1c1c1f" d="M0 0h160v90H0z" /><circle cx="126" cy="20" r="9" fill="#ffe3cc" />
+      <path fill="#35353a" d="M0 64c30-8 60 6 90 0s50-4 70 0v26H0z" />
+      <ellipse cx="66" cy="54" rx="23" ry="19" fill="#f97316" transform="rotate(-28 66 54)" /><circle cx="68" cy="52" r="6" fill="#3b1400" />
+      <path stroke="#ffb877" stroke-width="6" stroke-linecap="round" d="m82 43 36-22" /><path stroke="#ffe3cc" stroke-width="1" d="m54 62 62-42m-60 45 62-42" />
+    </>
+  )}
+  {art === 2 && (
+    <>
+      <path fill="#ffe3cc" d="M0 0h160v90H0z" /><circle cx="40" cy="24" r="10" fill="#f97316" />
+      <path fill="#d6a27c" d="m0 62 34-30 26 22 32-40 38 44 30-20v52H0z" /><path fill="#8a3a12" d="m0 78 40-24 30 18 34-28 56 32v14H0z" />
+      <path fill="#3b1400" d="M0 84c40-12 70 2 160-6v12H0z" />
+    </>
+  )}
+</svg>

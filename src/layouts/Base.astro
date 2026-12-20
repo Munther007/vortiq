@@ -1,0 +1,105 @@
+---
+import '@fontsource-variable/alexandria/index.css';
+import arabicFont from '@fontsource-variable/alexandria/files/alexandria-arabic-wght-normal.woff2?url';
+import latinFont from '@fontsource-variable/alexandria/files/alexandria-latin-wght-normal.woff2?url';
+import '../styles/global.css';
+import AutoLanguage from '../components/AutoLanguage.astro';
+import Footer from '../components/Footer.astro';
+import LanguageHint from '../components/LanguageHint.astro';
+import Navbar from '../components/Navbar.astro';
+import { defaultLocale, dictionaries, localePath, locales, type Dict } from '../i18n';
+import { absolute, href } from '../lib/site';
+
+interface Props { t: Dict; title: string; description: string; page?: string; home?: boolean; noindex?: boolean; schema?: object[] }
+const { t, title, description, page = '', home = false, noindex = false, schema = [] } = Astro.props;
+const url = absolute(localePath(t.code, page));
+const image = absolute(`og-${t.code}.png`);
+---
+<!doctype html>
+<html lang={t.lang} dir={t.dir} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    {/* The QR page is left out: its address already carries the language that was being read. */}
+    {t.code === defaultLocale && page !== 'get.html' && <AutoLanguage page={page} />}
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* Runs before the first paint, so the page never flashes the wrong theme. */}
+    <script is:inline>
+      (() => {
+        let saved = null;
+        try { saved = localStorage.getItem('theme'); } catch {}
+        const system = matchMedia('(prefers-color-scheme: dark)');
+        const apply = (t) => { document.documentElement.dataset.theme = t; };
+        apply(saved || (system.matches ? 'dark' : 'light'));
+        system.addEventListener('change', (e) => {
+          try { if (localStorage.getItem('theme')) return; } catch {}
+          apply(e.matches ? 'dark' : 'light');
+        });
+      })();
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : (
+      <>
+        <link rel="canonical" href={url} />
+        {locales.map((l) => <link rel="alternate" hreflang={l} href={absolute(localePath(l, page))} />)}
+        <link rel="alternate" hreflang="x-default" href={absolute(localePath('en', page))} />
+      </>
+    )}
+    <meta name="theme-color" content="#f97316" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href={href('logo.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={href('apple-touch-icon.png')} />
+    <link rel="sitemap" href={href('sitemap.xml')} />
+    <link rel="preload" href={t.dir === 'rtl' ? arabicFont : latinFont} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Vortiq" />
+    <meta property="og:locale" content={t.ogLocale} />
+    {locales.filter((l) => l !== t.code).map((l) => <meta property="og:locale:alternate" content={dictionaries[l].ogLocale} />)}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {schema.map((s) => <script is:inline type="application/ld+json" set:html={JSON.stringify(s).replace(/</g, '\\u003c')} />)}
+  </head>
+  <body>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-60 focus:rounded-full focus:bg-charcoal focus:px-5 focus:py-3 focus:text-white">{t.nav.skip}</a>
+    <Navbar t={t} page={page} home={home} />
+    <main id="main"><slot /></main>
+    <Footer t={t} />
+    <LanguageHint t={t} page={page} />
+
+    <script>
+      const root = document.documentElement;
+      document.querySelector('[data-theme-toggle]')!.addEventListener('click', (e) => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        const apply = () => { root.dataset.theme = next; };
+        try { localStorage.setItem('theme', next); } catch {}
+        if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
+        const box = (e.currentTarget as Element).getBoundingClientRect();
+        const x = box.left + box.width / 2, y = box.top + box.height / 2;
+        const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        document.startViewTransition(apply).ready.then(() => {
+          root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+            { duration: 450, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' });
+        }, () => {});
+      });
+
+      const nav = document.querySelector('[data-nav]')!;
+      const sentinel = document.querySelector('[data-nav-sentinel]');
+      if (sentinel) new IntersectionObserver(([s]) => nav.toggleAttribute('data-scrolled', !s!.isIntersecting)).observe(sentinel);
+
+      document.querySelectorAll<HTMLDetailsElement>('[data-menu]').forEach((menu) => {
+        document.addEventListener('click', (e) => {
+          if (!menu.contains(e.target as Node) || (e.target as Element).closest('a')) menu.open = false;
+        });
+        menu.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') { menu.open = false; menu.querySelector('summary')!.focus(); }
+        });
+      });
+    </script>
+  </body>
+</html>

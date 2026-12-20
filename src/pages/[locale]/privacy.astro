@@ -1,0 +1,7 @@
+---
+import { localeRoutes, type Locale } from '../../i18n';
+import Legal from '../../layouts/Legal.astro';
+export const getStaticPaths = () => localeRoutes();
+const { locale } = Astro.params as { locale: Locale };
+---
+<Legal locale={locale} doc="privacy" />

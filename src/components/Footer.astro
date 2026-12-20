@@ -1,0 +1,43 @@
+---
+import { localePath, type Dict } from '../i18n';
+import { href, links } from '../lib/site';
+import Vortex from './Vortex.astro';
+interface Props { t: Dict }
+const { t } = Astro.props;
+const f = t.footer;
+---
+<footer class="bg-charcoal text-[#f2f0ee]">
+  <div class="wrap grid gap-10 py-16 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
+    <div>
+      <a href={href(localePath(t.code))} class="inline-flex items-center gap-3 text-2xl font-extrabold" dir="ltr"><Vortex class="w-9 text-brand" />Vortiq</a>
+      <p class="mt-4 max-w-xs text-sm text-[#b8b5b2]">{f.note}</p>
+    </div>
+    <nav aria-label={f.product}>
+      <h2>{f.product}</h2>
+      <ul>{t.nav.links.map((l) => <li><a href={href(`${localePath(t.code)}#${l.id}`)}>{l.text}</a></li>)}</ul>
+    </nav>
+    <nav aria-label={f.support}>
+      <h2>{f.support}</h2>
+      <ul>
+        <li><a href={`mailto:${links.email}`}>{f.email}</a></li>
+        <li><a href={links.telegramBot}>{f.bot}</a></li>
+        <li><a href={links.releases}>{f.releases}</a></li>
+      </ul>
+    </nav>
+    <nav aria-label={f.legal}>
+      <h2>{f.legal}</h2>
+      <ul>
+        <li><a href={href(localePath(t.code, 'privacy.html'))}>{f.privacy}</a></li>
+        <li><a href={href(localePath(t.code, 'terms.html'))}>{f.terms}</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap flex flex-wrap gap-x-4 border-t border-white/12 py-6 text-sm text-[#b8b5b2]"><bdi dir="ltr">© {new Date().getFullYear()} Vortiq</bdi><span>{f.rights}</span></div>
+</footer>
+
+<style>
+  h2 { font-weight: 700; }
+  ul { margin-top: 0.6rem; }
+  li a { display: inline-block; padding-block: 0.35rem; color: #cfcbc7; }
+  li a:hover { color: #fb923c; }
+</style>

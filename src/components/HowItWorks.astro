@@ -1,0 +1,55 @@
+---
+import type { Dict } from '../i18n';
+import Icon from './Icon.astro';
+import Thumb from './Thumb.astro';
+import Vortex from './Vortex.astro';
+interface Props { t: Dict }
+const { t } = Astro.props;
+const number = new Intl.NumberFormat(t.code === 'fa' ? 'fa' : 'en');
+---
+<section id="how" class="section bg-band">
+  <div class="wrap">
+    <h2 class="h2 reveal max-w-2xl">{t.how.title}</h2>
+    <ol class="steps">
+      {t.how.steps.map((s, i) => (
+        <li class="reveal">
+          <div class="art" aria-hidden="true">
+            {i === 0 && <span class="chip" dir="ltr"><Icon name="link" />example.com/sunset</span>}
+            {i === 1 && <><span class="spin"><Vortex /></span><span class="formats" dir="ltr"><b>4K</b><b>1080p</b><b>MP3</b></span></>}
+            {i === 2 && <span class="file"><Thumb art={0} class="w-18 rounded-lg" /><span><b>{t.media[0]}</b><small><bdi>Download/Vortiq</bdi></small></span><i><Icon name="check" /></i></span>}
+          </div>
+          <h3><span class="num">{number.format(i + 1)}</span>{s.title}</h3>
+          <p>{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .steps { display: grid; gap: 3rem; margin-top: 3rem; }
+  .art { position: relative; display: grid; place-items: center; height: 13rem; border-radius: 1.75rem; background: var(--surface); box-shadow: var(--shadow); }
+  h3 { display: flex; align-items: center; gap: 0.75rem; margin-top: 1.5rem; font-size: 1.3rem; font-weight: 700; }
+  .num { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--brand); color: var(--on-brand); font-size: 1.05rem; font-weight: 800; }
+  p { margin-top: 0.6rem; color: var(--muted); }
+  .chip { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.8rem 1.25rem; border-radius: 999px; background: var(--surface-2); font-size: 0.9rem; font-weight: 600; animation: bob 3.5s ease-in-out infinite alternate; }
+  .chip :global(svg) { color: var(--accent); }
+  .spin { width: 7.5rem; color: var(--brand); animation: spin 7s linear infinite; }
+  .formats { position: absolute; inset: 0; }
+  .formats b { position: absolute; padding: 0.35rem 0.9rem; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 0.85rem; }
+  .formats b:nth-child(1) { top: 14%; left: 14%; }
+  .formats b:nth-child(2) { top: 40%; right: 8%; }
+  .formats b:nth-child(3) { bottom: 14%; left: 18%; }
+  .file { position: relative; display: flex; align-items: center; gap: 0.9rem; padding: 0.8rem; padding-inline-end: 1.5rem; border-radius: 1.1rem; background: var(--surface-2); }
+  .file b { display: block; font-size: 0.9rem; }
+  .file small { display: block; color: var(--muted); }
+  .file i { position: absolute; top: -0.7rem; inset-inline-end: -0.7rem; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--brand); color: var(--on-brand); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes bob { from { transform: translateY(-6px); } to { transform: translateY(6px); } }
+
+  @media (min-width: 52rem) {
+    .steps { grid-template-columns: repeat(3, 1fr); gap: 3.5rem; }
+    /* The connector between the steps */
+    li:not(:last-child) .art::after { content: ''; position: absolute; inset-inline-start: calc(100% + 0.6rem); top: 50%; width: 2.3rem; border-top: 4px dotted var(--brand); }
+  }
+</style>

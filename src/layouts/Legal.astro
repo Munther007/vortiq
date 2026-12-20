@@ -1,0 +1,50 @@
+---
+/** Renders src/legal/<doc>/<locale>.md */
+import type { MarkdownInstance } from 'astro';
+import { dictionaries, type Locale } from '../i18n';
+import Base from './Base.astro';
+interface Props { locale: Locale; doc: 'privacy' | 'terms' }
+interface Front { title: string; description: string; updated: string; note?: string }
+const { locale, doc } = Astro.props;
+const files = import.meta.glob<MarkdownInstance<Front>>('../legal/*/*.md', { eager: true });
+const load = (l: Locale) => files[`../legal/${doc}/${l}.md`]!;
+const { frontmatter: f, Content } = load(locale);
+// The app and the store listing link to /privacy.html, so that page keeps carrying both languages.
+const english = doc === 'privacy' && locale === 'ar' ? load('en') : null;
+---
+<Base t={dictionaries[locale]} title={`${f.title} | Vortiq`} description={f.description} page={`${doc}.html`}>
+  <div class="head">
+    <div class="wrap">
+      <h1 class="h2">{f.title}</h1>
+      <p>{f.updated}{english && <> · <a href="#en" lang="en">English below</a></>}</p>
+      {f.note && <p class="text-sm">{f.note}</p>}
+    </div>
+  </div>
+  <article class="wrap">
+    <div class="legal">
+      <Content />
+      {english && (
+        <section class="en" id="en" lang="en" dir="ltr">
+          <p class="title">{english.frontmatter.title}</p>
+          <p>{english.frontmatter.updated}</p>
+          <english.Content />
+        </section>
+      )}
+    </div>
+  </article>
+</Base>
+
+<style is:global>
+  .head { padding: 8rem 0 2.5rem; background: var(--band); }
+  .head p { margin-top: 0.5rem; color: var(--muted); }
+  .legal { max-width: 46rem; padding-block: 2.5rem 6rem; }
+  .legal h2 { margin: 2.5rem 0 0.6rem; font-size: 1.3rem; font-weight: 700; }
+  .legal p, .legal li { color: var(--muted); }
+  .legal strong { color: var(--ink); }
+  .legal ul { display: grid; gap: 0.6rem; padding-inline-start: 1.3rem; list-style: disc; }
+  .legal li::marker { color: var(--accent); }
+  .legal a, .head a { color: var(--accent); text-decoration: underline; text-underline-offset: 0.3em; overflow-wrap: anywhere; }
+  .legal code { padding: 0.1rem 0.4rem; border-radius: 0.4rem; background: var(--surface-2); font-size: 0.9em; }
+  .legal .en { margin-top: 4rem; padding-top: 2.5rem; border-top: 1px solid var(--line); }
+  .legal .en .title { font-size: 1.75rem; font-weight: 750; color: var(--ink); }
+</style>

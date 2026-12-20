@@ -1,0 +1,165 @@
+---
+import type { Dict } from '../i18n';
+import { mainApk, version } from '../lib/release';
+import Icon from './Icon.astro';
+import Phone from './Phone.astro';
+import Vortex from './Vortex.astro';
+interface Props { t: Dict }
+const { t } = Astro.props;
+const h = t.hero;
+---
+<section class="hero" data-hero data-scene="0">
+  <div class="wrap grid">
+    <div class="copy">
+      <h1><span>{h.title[0]}</span>{' '}<span>{h.title[1]}</span></h1>
+
+      <div class="panels">
+        {h.slides.map((s, i) => (
+          <div id={`slide-${i}`} role="tabpanel" aria-labelledby={`tab-${i}`} class:list={['panel', i === 0 && 'on']}>
+            <h2>{s.title}</h2>
+            <p>{s.text}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="actions">
+        {/* On a desktop the script below points this at the QR code instead of the file. */}
+        <a class="btn main" href={mainApk.url} data-apk><Icon name="download" />{h.cta}</a>
+        <a class="btn ghost" href="#how">{h.how}</a>
+      </div>
+      <p class="meta">
+        <span>{h.version} <bdi>{version}</bdi></span>{mainApk.size && <bdi>{mainApk.size}</bdi>}<span>{h.android}</span>
+      </p>
+    </div>
+
+    <div class="controls">
+      <div role="tablist" aria-label={h.tabsLabel} class="tablist">
+        {h.slides.map((s, i) => (
+          <button type="button" role="tab" id={`tab-${i}`} aria-controls={`slide-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+            {s.tab}<span class="track"><span class="bar"></span></span>
+          </button>
+        ))}
+      </div>
+      <button type="button" class="toggle" data-autoplay aria-label={h.pause} data-pause={h.pause} data-play={h.play}>
+        <Icon name="pause" /><Icon name="play" />
+      </button>
+    </div>
+
+    <div class="stage">
+      <div class="swirl"><Vortex stroke={5} /></div>
+      <div class="drift" style="--drift:1.5rem"><Phone t={t} /></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; overflow: clip; background: var(--stage); color: var(--stage-ink); padding: 6rem 0 2.5rem; transition: background-color 0.4s; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; justify-items: center; text-align: center; }
+  .copy { display: contents; }
+  .copy > *, .controls { position: relative; z-index: 1; } /* above the swirl */
+  h1 { font-size: calc(var(--h1-scale) * clamp(1.8rem, 0.95rem + 4.6vw, 3rem)); font-weight: 800; line-height: 1.22; }
+  h1 span { display: block; }
+
+  .panels { display: grid; max-width: 30rem; }
+  .panel { grid-area: 1 / 1; visibility: hidden; opacity: 0; transform: translateY(0.75rem); transition: opacity 0.25s, transform 0.5s var(--ease), visibility 0s 0.25s; }
+  .panel.on { visibility: visible; opacity: 1; transform: none; transition-delay: 0.12s, 0.12s, 0s; }
+  .panel h2 { font-size: 1.35rem; font-weight: 700; }
+  .panel p { margin-top: 0.35rem; color: var(--stage-muted); font-size: 1.05rem; }
+
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+  .main { background: var(--stage-cta); color: var(--stage-cta-ink); font-size: 1.1rem; min-height: 3.75rem; padding-inline: 2rem; }
+  .ghost { border: 2px solid color-mix(in srgb, currentColor 45%, transparent); min-height: 3.75rem; }
+  .ghost:hover { border-color: currentColor; }
+  .meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.5rem; font-size: 0.9rem; color: var(--stage-muted); }
+
+  .stage { position: relative; display: grid; place-items: center; font-size: clamp(11.5px, 4vw, 15px); }
+  .swirl { position: absolute; left: 50%; top: 50%; width: 62em; height: 62em; margin: -31em 0 0 -31em; color: var(--stage-ring); transition: transform 1.2s var(--ease); }
+  .swirl :global(svg) { width: 100%; height: 100%; }
+  [data-scene='1'] .swirl { transform: rotate(90deg); }
+  [data-scene='2'] .swirl { transform: rotate(180deg); }
+  [data-scene='3'] .swirl { transform: rotate(270deg); }
+  .stage > .drift { position: relative; }
+
+  .controls { display: flex; align-items: center; gap: 0.5rem; width: 100%; max-width: 34rem; }
+  .tablist { display: grid; grid-template-columns: repeat(4, 1fr); flex: 1; gap: 0.5rem; }
+  [role='tab'] { padding: 0.6rem 0.25rem; font-weight: 650; color: var(--stage-muted); border-radius: 0.75rem; transition: background-color 0.2s; }
+  [role='tab']:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+  [role='tab'][aria-selected='true'] { color: var(--stage-ink); }
+  .track { display: block; height: 4px; margin: 0.5rem 0.5rem 0; border-radius: 4px; background: color-mix(in srgb, var(--stage-ink) 24%, transparent); overflow: hidden; }
+  .bar { display: block; height: 100%; border-radius: inherit; background: currentColor; transform: scaleX(0); transform-origin: right; }
+  :global([dir='ltr']) .bar { transform-origin: left; }
+  [aria-selected='true'] .bar { transform: none; animation: progress 7s linear; }
+  /* Autoplay is this animation: pausing it pauses the slider. */
+  [data-paused] .bar { animation: none; }
+  [data-offscreen] .bar, .hero:has(.stage:hover) .bar, .tablist:focus-within .bar { animation-play-state: paused; }
+  @keyframes progress { from { transform: scaleX(0); } }
+  @media (max-width: 26rem) { .tablist { grid-template-columns: repeat(4, auto); gap: 0.15rem; } [role='tab'] { padding-inline: 0; font-size: 0.85rem; } .track { margin-inline: 0.25rem; } }
+  .toggle { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; flex: none; }
+  .toggle:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+  .toggle :global(.icon-play), [data-paused] .toggle :global(.icon-pause) { display: none; }
+  [data-paused] .toggle :global(.icon-play) { display: block; }
+  @media (prefers-reduced-motion: reduce) { .toggle { display: none; } }
+
+  @media (min-width: 62rem) {
+    .hero { padding: 6.25rem 0 2.5rem; min-height: min(100svh, 56rem); display: grid; align-items: center; }
+    .grid { grid-template-columns: 1.15fr 1fr; grid-template-rows: 1fr auto; gap: 2rem 3rem; justify-items: start; text-align: start; }
+    h1 { font-size: calc(var(--h1-scale) * clamp(2.5rem, 1.5rem + 2.5vw, 3.75rem)); }
+    .copy { display: grid; gap: 1.6rem; align-self: end; }
+    .actions, .meta { justify-content: flex-start; }
+    .stage { grid-column: 2; grid-row: 1 / 3; justify-self: center; font-size: clamp(12px, calc((100svh - 9.5rem) / 38), 17px); }
+    .controls { grid-row: 2; align-self: start; }
+  }
+</style>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('[data-hero]')!;
+  const tabs = [...hero.querySelectorAll<HTMLElement>('[role=tab]')];
+  const panels = [...hero.querySelectorAll<HTMLElement>('[role=tabpanel]')];
+  const toggle = hero.querySelector<HTMLElement>('[data-autoplay]')!;
+  const stage = hero.querySelector<HTMLElement>('.stage')!;
+  const rtl = getComputedStyle(hero).direction === 'rtl';
+  let current = 0;
+
+  function show(i: number) {
+    current = (i + tabs.length) % tabs.length;
+    hero.dataset.scene = String(current);
+    tabs.forEach((tab, n) => {
+      tab.setAttribute('aria-selected', String(n === current));
+      tab.tabIndex = n === current ? 0 : -1;
+    });
+    panels.forEach((p, n) => p.classList.toggle('on', n === current));
+  }
+  function setPaused(paused: boolean) {
+    hero.toggleAttribute('data-paused', paused);
+    toggle.setAttribute('aria-label', (paused ? toggle.dataset.play : toggle.dataset.pause)!);
+  }
+
+  // Choosing a slide by hand stops the autoplay, so the text never changes while it is being read.
+  const pick = (i: number) => { setPaused(true); show(i); };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => pick(i));
+    tab.addEventListener('keydown', (e) => {
+      const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      pick(current + step);
+      tabs[current]!.focus();
+    });
+  });
+  toggle.addEventListener('click', () => setPaused(!hero.hasAttribute('data-paused')));
+  hero.addEventListener('animationend', (e) => {
+    if ((e.target as Element).matches('.track .bar')) show(current + 1);
+  });
+
+  let startX = 0;
+  stage.addEventListener('touchstart', (e) => (startX = e.touches[0]!.clientX), { passive: true });
+  stage.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0]!.clientX - startX;
+    if (Math.abs(dx) > 45) pick(current + (dx > 0 === rtl ? 1 : -1));
+  }, { passive: true });
+
+  new IntersectionObserver(([entry]) => hero.toggleAttribute('data-offscreen', !entry!.isIntersecting)).observe(hero);
+
+  // The APK is useless on a computer: send those visitors to the QR code.
+  if (!/Android/i.test(navigator.userAgent)) hero.querySelector<HTMLAnchorElement>('[data-apk]')!.href = '#download';
+</script>

@@ -1,0 +1,150 @@
+---
+/**
+ * The app's real interface rebuilt in HTML (colours from Theme.kt, texts from strings.xml).
+ * Everything is sized in em, so the phone scales with its own font-size.
+ * `data-scene` on an ancestor selects the scene; final states are the defaults, keyframes only describe the start.
+ */
+import type { Dict } from '../i18n';
+import Icon from './Icon.astro';
+import Thumb from './Thumb.astro';
+import Vortex from './Vortex.astro';
+interface Props { t: Dict }
+const { t } = Astro.props;
+const a = t.app;
+const sites = [['Y', '#e52d27', 'YouTube'], ['I', '#d62976', 'Instagram'], ['T', '#161823', 'TikTok'], ['f', '#1877f2', 'Facebook'], ['X', '#14171a', 'X'], ['P', '#cb1f27', 'Pinterest'], ['R', '#ff4500', 'Reddit'], ['V', '#17a0d2', 'Vimeo']] as const;
+const qualities = [['2160p', '4K', '412 MB'], ['1440p', '2K', '228 MB'], ['1080p', 'Full HD', '121 MB'], ['720p', 'HD', '64 MB'], ['480p', '', '31 MB']] as const;
+const active = [[0, 'p1', '121 MB'], [1, 'p2', '8.4 MB'], [2, 'p3', '64 MB']] as const;
+const navIcons = ['home', 'globe', 'download', 'settings'] as const;
+---
+<div class="phone" role="img" aria-label={t.hero.phone}>
+  <div class="screen" aria-hidden="true" lang={a.lang} dir={a.dir}>
+    <div class="status" dir="ltr"><span>9:41</span><i class="cam"></i><span class="bat"></span></div>
+
+    <div class="home">
+      <div class="head"><span class="logo"><Vortex /></span><div><b>Vortiq</b><small>{a.tagline}</small></div></div>
+      <div class="paste">
+        <span>{a.paste}</span>
+        <div class="field" dir="ltr"><Icon name="link" /><span class="url">https://example.com/sunset</span></div>
+        <div class="go"><Icon name="download" />{a.download}</div>
+      </div>
+      <b class="label">{a.tools}</b>
+      <div class="tools">
+        <div><i><Icon name="chat" /></i><b>{a.status}</b><small>{a.statusDesc}</small></div>
+        <div><i><Icon name="lock" /></i><b>{a.vault}</b><small>{a.vaultDesc}</small></div>
+      </div>
+      <b class="label">{a.sites}</b>
+      <div class="sites">{sites.map(([l, c, n]) => <div><i style={`background:${c}`}>{l}</i><small>{n}</small></div>)}</div>
+    </div>
+
+    <div class="downloads">
+      <b class="title">{a.nav[2]}</b>
+      <div class="tabs"><span class="on">{a.active}</span><span>{a.done}</span></div>
+      {active.map(([art, p, size]) => (
+        <div class="row"><Thumb art={art} class="th" /><div><span>{t.media[art]}</span><i class="bar"><i class={p}></i></i><small><bdi>{size}</bdi></small></div><Icon name="pause" /></div>
+      ))}
+    </div>
+
+    <div class="scrim"></div>
+    <div class="sheet s-audio">
+      <div class="sh"><Thumb art={1} class="th" /><div><b>{t.media[1]}</b><small>3:42</small></div></div>
+      <span class="sec">{a.audio}</span>
+      <div class="opt pick"><Icon name="music" /><div><b>MP3</b><small>{a.mp3}</small></div><Icon name="download" /></div>
+      <div class="opt"><Icon name="music" /><div><b>M4A</b><small>{a.m4a}</small></div><Icon name="download" /></div>
+      <div class="wave">{Array.from({ length: 30 }, (_, i) => <i style={`--h:${(0.3 + 0.7 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.45))).toFixed(2)};--d:${(i % 7) * -0.17}s`}></i>)}</div>
+    </div>
+    <div class="sheet s-quality">
+      <div class="sh"><Thumb art={2} class="th" /><div><b>{t.media[2]}</b><small>8:15</small></div></div>
+      <span class="sec">{a.video}</span>
+      {qualities.map(([q, b, s], i) => (
+        <div class:list={['opt', i === 0 && 'pick']} style={`--i:${i}`}><Icon name="film" /><div><b dir="ltr">{q}</b></div>{b && <em>{b}</em>}<small dir="ltr">~{s}</small><Icon name="download" /></div>
+      ))}
+    </div>
+
+    <div class="snack"><span>{a.added}</span><b>{a.view}</b></div>
+    <div class="nav">{a.nav.map((n, i) => <div class={`n${i}`}><i><Icon name={navIcons[i]!} /></i><small>{n}</small></div>)}</div>
+  </div>
+</div>
+
+<style>
+  .phone { width: 18.5em; height: 38em; padding: 0.55em; border-radius: 3em; background: #0c0c0e; box-shadow: inset 0 0 0 0.1em #45454b, 0 2.5em 4em -1.5em rgb(30 10 0 / 0.55); line-height: 1.5; text-align: start; }
+  .screen { position: relative; height: 100%; overflow: hidden; border-radius: 2.5em; background: var(--bg); color: var(--ink); contain: strict; }
+  .screen :global(svg.icon) { width: 1.25em; height: 1.25em; flex: none; }
+  b { font-weight: 650; }
+  small { display: block; font-size: 0.6em; color: var(--muted); white-space: nowrap; }
+  .status { display: flex; justify-content: space-between; align-items: center; height: 2.3em; padding-inline: 1.6em; font-size: 0.8em; font-weight: 600; }
+  .cam { width: 0.8em; height: 0.8em; border-radius: 50%; background: #0c0c0e; }
+  .bat { width: 1.5em; height: 0.7em; border-radius: 0.2em; background: currentColor; }
+
+  .home, .downloads { position: absolute; inset: 2.1em 0 4em; padding: 0.5em 1em; transition: opacity 0.35s, transform 0.5s var(--ease); }
+  .head { display: flex; align-items: center; gap: 0.7em; }
+  .head b { font-size: 1.15em; line-height: 1.3; }
+  .logo { display: grid; place-items: center; width: 2.5em; height: 2.5em; border-radius: 50%; background: #1c1c1f; color: #f97316; }
+  .logo :global(svg) { width: 1.7em; }
+  .paste { margin-top: 0.9em; padding: 0.9em; border-radius: 1.2em; background: var(--app-container); color: var(--app-on-container); display: grid; gap: 0.6em; }
+  .paste > span { font-size: 0.8em; font-weight: 600; }
+  .field { display: flex; align-items: center; gap: 0.5em; height: 2.6em; padding-inline: 0.7em; border: 1px solid currentColor; border-radius: 0.85em; }
+  .url { font-size: 0.66em; white-space: nowrap; overflow: hidden; }
+  .go { display: flex; align-items: center; justify-content: center; gap: 0.5em; height: 2.6em; border-radius: 0.85em; background: var(--app-primary); color: var(--app-on-primary); font-size: 0.9em; font-weight: 600; }
+  .label { display: block; margin: 0.9em 0 0.5em; font-size: 0.8em; }
+  .tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6em; }
+  .tools > div { padding: 0.7em; border-radius: 1.1em; background: var(--surface-2); }
+  .tools b { display: block; font-size: 0.74em; margin-top: 0.4em; }
+  .tools small { font-size: 0.54em; overflow: hidden; text-overflow: ellipsis; }
+  .tools i { display: grid; place-items: center; width: 2em; height: 2em; border-radius: 50%; background: var(--app-primary); color: var(--app-on-primary); }
+  .sites { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6em 0; text-align: center; }
+  .sites i { display: grid; place-items: center; width: 2.5em; height: 2.5em; margin: 0 auto 0.15em; border-radius: 50%; color: #fff; font-style: normal; font-weight: 700; font-size: 0.95em; }
+
+  .downloads { background: var(--bg); opacity: 0; transform: translateX(-2em); }
+  .title { font-size: 1.25em; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; margin: 0.6em -1em 0.8em; border-bottom: 1px solid var(--line); text-align: center; font-size: 0.8em; color: var(--muted); }
+  .tabs span { padding: 0.7em 0; }
+  .tabs .on { color: var(--accent); font-weight: 650; box-shadow: inset 0 -0.18em var(--app-primary); }
+  .row { display: flex; align-items: center; gap: 0.7em; padding-block: 0.6em; }
+  .row > div { flex: 1; min-width: 0; }
+  .row span { display: block; font-size: 0.72em; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .screen :global(.th) { width: 5em; height: 3em; border-radius: 0.6em; flex: none; }
+  .bar { display: block; height: 0.28em; margin: 0.35em 0; border-radius: 1em; background: var(--surface-3); overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: inherit; background: var(--app-primary); transform-origin: right; }
+  .screen[dir='ltr'] .bar i { transform-origin: left; }
+  .p1 { transform: scaleX(0.82); } .p2 { transform: scaleX(0.94); } .p3 { transform: scaleX(0.58); }
+
+  .scrim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.5); opacity: 0; transition: opacity 0.35s; }
+  .sheet { position: absolute; inset: auto 0 0; padding: 1.3em 1em 1.6em; border-radius: 1.7em 1.7em 0 0; background: var(--bg); transform: translateY(105%); visibility: hidden; transition: transform 0.6s var(--ease), visibility 0s 0.6s; z-index: 2; }
+  .sheet::before { content: ''; position: absolute; top: 0.6em; left: 50%; width: 2.2em; height: 0.25em; margin-left: -1.1em; border-radius: 1em; background: var(--muted); }
+  .sh { display: flex; align-items: center; gap: 0.7em; margin-top: 0.4em; }
+  .sh b { font-size: 0.8em; }
+  .sec { display: block; margin: 0.9em 0 0.3em; font-size: 0.74em; font-weight: 650; color: var(--accent); }
+  .opt { position: relative; display: flex; align-items: center; gap: 0.6em; min-height: 3em; margin-top: 0.4em; padding: 0.3em 0.8em; border-radius: 0.8em; background: var(--surface-2); color: var(--muted); }
+  .opt > div { flex: 1; } .opt b { font-size: 0.85em; color: var(--ink); }
+  .opt em { padding: 0.15em 0.6em; border: 1px solid var(--line); border-radius: 0.6em; font-size: 0.62em; font-style: normal; color: var(--ink); white-space: nowrap; }
+  .opt :global(.icon-download) { color: var(--accent); }
+  .pick { box-shadow: inset 0 0 0 0.13em var(--app-primary); }
+  .wave { display: flex; align-items: center; justify-content: space-between; height: 4em; margin-top: 1em; }
+  .wave i { width: 0.22em; height: 100%; border-radius: 1em; background: var(--app-primary); transform: scaleY(var(--h)); }
+
+  .snack { position: absolute; inset: auto 1em 6.4em; display: flex; justify-content: space-between; padding: 0.8em 1em; border-radius: 0.6em; background: #35353a; color: #f2f0ee; font-size: 0.74em; opacity: 0; }
+  .snack b { color: #fb923c; }
+  .nav { position: absolute; inset: auto 0 0; height: 4em; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; text-align: center; background: var(--surface-2); }
+  .nav i { display: grid; place-items: center; width: 3em; height: 1.65em; margin-inline: auto; border-radius: 1em; transition: background-color 0.3s; }
+
+  /* ---- Scenes ---- */
+  :global([data-scene='0']) .snack { opacity: 1; }
+  :global([data-scene='1']) .scrim, :global([data-scene='2']) .scrim { opacity: 1; }
+  :global([data-scene='1']) .s-audio, :global([data-scene='2']) .s-quality { transform: none; visibility: visible; transition-delay: 0s; }
+  :global([data-scene='3']) .downloads { opacity: 1; transform: none; }
+  :global([data-scene='3']) .home { opacity: 0; }
+  :global([data-scene='3']) .n2 i, :global([data-scene]:not([data-scene='3'])) .n0 i { background: var(--app-container); color: var(--app-on-container); }
+
+  :global([data-scene='0']) .url { animation: type 1s steps(26) 0.7s both; }
+  :global([data-scene='0']) .go { animation: press 0.45s 2.1s both; }
+  :global([data-scene='0']) .snack { animation: pop 0.5s var(--ease) 2.6s both; }
+  :global([data-scene='1']) .wave i { animation: wave 0.9s ease-in-out var(--d) infinite alternate; }
+  :global([data-scene='2']) .s-quality .opt { animation: pop 0.5s var(--ease) calc(0.25s + var(--i) * 0.08s) both; }
+  :global([data-scene='3']) .p1, :global([data-scene='3']) .p2, :global([data-scene='3']) .p3 { animation: fill 5.5s cubic-bezier(0.3, 0.5, 0.6, 1) 0.3s both; }
+  :global([data-scene='3']) .p2 { animation-duration: 3s; }
+  @keyframes type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes press { 40% { transform: scale(0.94); } }
+  @keyframes pop { from { opacity: 0; transform: translateY(1.2em); } }
+  @keyframes wave { from { transform: scaleY(0.18); } }
+  @keyframes fill { from { transform: scaleX(0.04); } }
+</style>

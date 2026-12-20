@@ -1,0 +1,51 @@
+/**
+ * Texts of the app's own screens, copied from its strings.xml and shown inside the phone mockup.
+ * The app speaks Arabic and English only, so every other language of the site shows the English screens.
+ */
+export const appAr = {
+  lang: 'ar',
+  dir: 'rtl',
+  tagline: 'احفظ الفيديوهات والأغاني والصور',
+  paste: 'الصق رابطاً للتحميل',
+  download: 'تحميل',
+  tools: 'أدوات',
+  status: 'حالات واتساب',
+  statusDesc: 'احفظ صور وفيديوهات الحالات',
+  vault: 'المجلد الخاص',
+  vaultDesc: 'أخفِ ملفاتك برمز سري',
+  sites: 'افتح موقعاً',
+  added: 'أُضيف إلى التحميلات',
+  view: 'عرض',
+  nav: ['الرئيسية', 'المتصفح', 'التحميلات', 'الإعدادات'],
+  video: 'فيديو',
+  audio: 'صوت فقط',
+  mp3: 'أفضل جودة، يعمل على كل الأجهزة',
+  m4a: 'الصوت الأصلي دون تحويل',
+  active: 'قيد التحميل (3)',
+  done: 'مكتملة (12)',
+  address: 'ابحث أو اكتب عنوان موقع',
+};
+
+export const appEn: typeof appAr = {
+  lang: 'en',
+  dir: 'ltr',
+  tagline: 'Save videos, music and photos',
+  paste: 'Paste a link to download',
+  download: 'Download',
+  tools: 'Tools',
+  status: 'WhatsApp Status',
+  statusDesc: 'Save photos and videos from statuses',
+  vault: 'Private folder',
+  vaultDesc: 'Hide files behind a PIN',
+  sites: 'Open a site',
+  added: 'Added to downloads',
+  view: 'View',
+  nav: ['Home', 'Browser', 'Downloads', 'Settings'],
+  video: 'Video',
+  audio: 'Audio only',
+  mp3: 'Best quality, plays everywhere',
+  m4a: 'Original audio, no conversion',
+  active: 'Downloading (3)',
+  done: 'Completed (12)',
+  address: 'Search or type a web address',
+};

@@ -1,0 +1,53 @@
+---
+import { localePath, type Dict } from '../i18n';
+import { href } from '../lib/site';
+import Icon from './Icon.astro';
+import LanguageMenu from './LanguageMenu.astro';
+import Vortex from './Vortex.astro';
+interface Props { t: Dict; page: string; home?: boolean }
+const { t, page, home = false } = Astro.props;
+const to = (id: string) => (home ? `#${id}` : href(`${localePath(t.code)}#${id}`));
+---
+{home && <div data-nav-sentinel class="absolute top-0 h-6 w-px" aria-hidden="true"></div>}
+<header class:list={['nav', !home && 'solid']} data-nav>
+  <div class="wrap flex h-18 items-center gap-2 lg:gap-3">
+    <a href={href(localePath(t.code))} class="flex items-center gap-2.5 text-xl font-extrabold" dir="ltr" aria-label="Vortiq">
+      <span class="grid size-10 place-items-center rounded-xl bg-charcoal text-brand"><Vortex class="w-7" /></span><span class="wordmark">Vortiq</span>
+    </a>
+    <nav aria-label={t.nav.label} class="mx-auto hidden lg:block">
+      <ul class="flex gap-1">
+        {t.nav.links.map((l) => <li><a class="link" href={to(l.id)}>{l.text}</a></li>)}
+      </ul>
+    </nav>
+    <div class="ms-auto lg:ms-0"><LanguageMenu t={t} page={page} /></div>
+    <button type="button" class="round" data-theme-toggle aria-label={t.nav.theme} title={t.nav.theme}>
+      <Icon name="moon" class="to-dark" /><Icon name="sun" class="to-light" />
+    </button>
+    <a class="btn cta text-sm" href={to('download')}>{t.nav.cta}</a>
+    <details class="relative lg:hidden" data-menu>
+      <summary class="round" aria-label={t.nav.menu}><Icon name="menu" /></summary>
+      <ul class="menu">{t.nav.links.map((l) => <li><a href={to(l.id)}>{l.text}</a></li>)}</ul>
+    </details>
+  </div>
+</header>
+
+<style>
+  .nav { position: sticky; top: 0; z-index: 50; height: 4.5rem; margin-bottom: -4.5rem; color: var(--stage-ink); transition: color 0.3s; }
+  .nav::before { content: ''; position: absolute; inset: 0; background: var(--glass); backdrop-filter: blur(18px) saturate(1.5); border-bottom: 1px solid var(--line); opacity: 0; transition: opacity 0.3s; }
+  .nav > div { position: relative; }
+  .nav.solid, .nav[data-scrolled] { color: var(--ink); }
+  .nav.solid::before, .nav[data-scrolled]::before { opacity: 1; }
+  .link { display: block; padding: 0.6rem 1rem; border-radius: 999px; font-size: 0.95rem; font-weight: 550; white-space: nowrap; transition: background-color 0.2s; }
+  .link:hover, .round:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+  .round { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; list-style: none; transition: background-color 0.2s, transform 0.2s var(--ease); }
+  .round:active { transform: scale(0.9); }
+  .round::-webkit-details-marker { display: none; }
+  .cta { min-height: 2.75rem; padding: 0.4rem 1.25rem; background: var(--stage-cta); color: var(--stage-cta-ink); }
+  .round :global(.to-light), :global([data-theme='dark']) .round :global(.to-dark) { display: none; }
+  :global([data-theme='dark']) .round :global(.to-light) { display: block; }
+  @media (max-width: 30rem) { .wordmark { display: none; } }
+  @media (max-width: 23rem) { .cta { padding-inline: 0.9rem; } .round { width: 2.5rem; } .nav > div { gap: 0.15rem; } }
+  .menu { position: absolute; inset-inline-end: 0; top: calc(100% + 0.75rem); width: 13rem; padding: 0.5rem; border-radius: 1.25rem; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); border: 1px solid var(--line); }
+  .menu a { display: block; padding: 0.7rem 1rem; border-radius: 0.8rem; font-weight: 550; }
+  .menu a:hover { background: var(--surface-2); }
+</style>
